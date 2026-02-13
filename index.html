@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>متجر التطبيقات</title>
+
+<style>
+body{
+    margin:0;
+    font-family:Arial;
+    background:#0f172a;
+    color:white;
+    transition:0.3s;
+}
+
+header{
+    background:#1e293b;
+    padding:15px;
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+}
+
+.logo{
+    font-size:20px;
+    color:#38bdf8;
+    font-weight:bold;
+}
+
+button{
+    padding:6px 12px;
+    border:none;
+    border-radius:6px;
+    cursor:pointer;
+}
+
+.apps{
+    display:grid;
+    grid-template-columns:repeat(auto-fill,minmax(250px,1fr));
+    gap:20px;
+    padding:20px;
+    transition:0.3s;
+}
+
+.apps.mobile{
+    grid-template-columns:1fr;
+}
+
+.card{
+    background:#1e293b;
+    padding:15px;
+    border-radius:15px;
+    transition:0.3s;
+}
+
+.card:hover{
+    transform:scale(1.05);
+}
+
+.card img{
+    width:100%;
+    height:150px;
+    object-fit:cover;
+    border-radius:10px;
+}
+
+.card a{
+    display:inline-block;
+    margin-top:10px;
+    background:#22c55e;
+    padding:6px 12px;
+    border-radius:6px;
+    text-decoration:none;
+    color:white;
+}
+
+.dashboard{
+    display:none;
+    padding:20px;
+    background:#1e293b;
+}
+
+.settings-panel{
+    position:fixed;
+    right:-320px;
+    top:0;
+    width:320px;
+    height:100%;
+    background:#111827;
+    padding:20px;
+    transition:0.3s;
+    overflow:auto;
+}
+
+.settings-panel.active{
+    right:0;
+}
+
+.admin-login{
+    position:fixed;
+    bottom:10px;
+    left:10px;
+}
+
+input, textarea, select{
+    width:100%;
+    padding:8px;
+    margin:5px 0;
+    border-radius:6px;
+    border:none;
+}
+</style>
+</head>
+
+<body>
+
+<header>
+    <div class="logo" id="siteTitle">📱 متجر التطبيقات</div>
+    <div>
+        <button onclick="toggleSettings()">⚙️</button>
+    </div>
+</header>
+
+<!-- الإعدادات -->
+<div class="settings-panel" id="settingsPanel">
+    <h3 id="settingsTitle">الإعدادات</h3>
+    <hr>
+    <p id="developerInfo">👨‍💻 المطور: <b>هشام علي</b></p>
+    <p id="companyInfo">🏢 الشركة: <b>شات جي بيتي</b></p>
+
+    <hr>
+    <label id="bgLabel">تغيير لون الخلفية:</label>
+    <input type="color" onchange="changeBackground(this.value)">
+
+    <hr>
+    <label id="viewLabel">وضع العرض:</label>
+    <select onchange="changeMode(this.value)">
+        <option value="desktop">🖥️ كمبيوتر</option>
+        <option value="mobile">📱 هاتف</option>
+    </select>
+
+    <hr>
+    <label id="langLabel">اللغة:</label>
+    <select onchange="changeLanguage(this.value)">
+        <option value="ar">🇸🇦 العربية</option>
+        <option value="en">🇬🇧 English</option>
+    </select>
+</div>
+
+<!-- لوحة التحكم -->
+<div class="dashboard" id="dashboard">
+    <h2 id="dashboardTitle">لوحة التحكم</h2>
+    <input type="text" id="appName" placeholder="اسم التطبيق">
+    <input type="text" id="appImage" placeholder="رابط صورة">
+    <input type="text" id="appLink" placeholder="رابط التحميل">
+    <textarea id="appDesc" placeholder="الوصف"></textarea>
+    <button onclick="addApp()" id="addBtn">إضافة تطبيق</button>
+</div>
+
+<div class="apps" id="appsContainer"></div>
+
+<div class="admin-login">
+    <input type="password" id="adminPass" placeholder="كلمة المرور">
+    <button onclick="checkPassword()" id="loginBtn">دخول</button>
+</div>
+
+<script>
+let isAdmin=false;
+
+const translations={
+    ar:{
+        title:"📱 متجر التطبيقات",
+        settings:"الإعدادات",
+        dashboard:"لوحة التحكم",
+        add:"إضافة تطبيق",
+        download:"تحميل",
+        password:"كلمة المرور",
+        login:"دخول"
+    },
+    en:{
+        title:"📱 App Store",
+        settings:"Settings",
+        dashboard:"Dashboard",
+        add:"Add App",
+        download:"Download",
+        password:"Password",
+        login:"Login"
+    }
+};
+
+function changeLanguage(lang){
+    document.documentElement.lang=lang;
+    document.documentElement.dir=lang==="ar"?"rtl":"ltr";
+
+    document.getElementById("siteTitle").innerText=translations[lang].title;
+    document.getElementById("settingsTitle").innerText=translations[lang].settings;
+    document.getElementById("dashboardTitle").innerText=translations[lang].dashboard;
+    document.getElementById("addBtn").innerText=translations[lang].add;
+    document.getElementById("adminPass").placeholder=translations[lang].password;
+    document.getElementById("loginBtn").innerText=translations[lang].login;
+
+    localStorage.setItem("language",lang);
+    loadApps();
+}
+
+function toggleSettings(){
+    document.getElementById("settingsPanel").classList.toggle("active");
+}
+
+function changeBackground(color){
+    document.body.style.background=color;
+    localStorage.setItem("bgColor",color);
+}
+
+function changeMode(mode){
+    const apps=document.getElementById("appsContainer");
+    mode==="mobile"?apps.classList.add("mobile"):apps.classList.remove("mobile");
+    localStorage.setItem("viewMode",mode);
+}
+
+function checkPassword(){
+    if(document.getElementById("adminPass").value==="123321"){
+        isAdmin=true;
+        document.getElementById("dashboard").style.display="block";
+        loadApps();
+    }
+}
+
+function addApp(){
+    const name=appName.value;
+    const image=appImage.value;
+    const link=appLink.value;
+    const desc=appDesc.value;
+    if(!name||!image||!link) return;
+
+    const apps=JSON.parse(localStorage.getItem("apps"))||[];
+    apps.push({name,image,link,desc});
+    localStorage.setItem("apps",JSON.stringify(apps));
+    loadApps();
+}
+
+function loadApps(){
+    const lang=localStorage.getItem("language")||"ar";
+    const apps=JSON.parse(localStorage.getItem("apps"))||[];
+    const container=document.getElementById("appsContainer");
+    container.innerHTML="";
+
+    apps.forEach((app,index)=>{
+        container.innerHTML+=`
+        <div class="card">
+            <img src="${app.image}">
+            <h3>${app.name}</h3>
+            <p>${app.desc}</p>
+            <a href="${app.link}" target="_blank">${translations[lang].download}</a>
+            ${isAdmin?`<br><button onclick="deleteApp(${index})">❌</button>`:""}
+        </div>
+        `;
+    });
+}
+
+function deleteApp(index){
+    const apps=JSON.parse(localStorage.getItem("apps"))||[];
+    apps.splice(index,1);
+    localStorage.setItem("apps",JSON.stringify(apps));
+    loadApps();
+}
+
+/* تحميل الإعدادات */
+const savedLang=localStorage.getItem("language")||"ar";
+changeLanguage(savedLang);
+
+const savedColor=localStorage.getItem("bgColor");
+if(savedColor) document.body.style.background=savedColor;
+
+const savedMode=localStorage.getItem("viewMode");
+if(savedMode) changeMode(savedMode);
+
+loadApps();
+</script>
+
+</body>
+</html>
